@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Explainable AI Code</title>
+
+<style>
+body {
+    background: #0f172a;
+    color: white;
+    font-family: Arial;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+}
+
+.container {
+    position: relative;
+    max-width: 1000px;
+    margin: auto;
+}
+
+pre {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 14px;
+}
+
+button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #22c55e;
+    border: none;
+    padding: 8px;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Explainable AI using SHAP and LIME</h1>
+
+<div class="container">
+<button onclick="copyCode()">Copy</button>
+
+<pre id="codeBlock">
+import numpy as np
+import matplotlib.pyplot as plt
+import shap
+from lime.lime_tabular import LimeTabularExplainer
+from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression
+
+data = load_diabetes()
+X = data.data[:, :2]
+y = data.target
+feature_names = data.feature_names[:2]
+
+model = LinearRegression()
+model.fit(X, y)
+
+print("Sample prediction:", model.predict([X[0]]))
+
+explainer = shap.LinearExplainer(model, X)
+shap_values = explainer(X)
+
+print("SHAP explanation done")
+shap.plots.bar(shap_values)
+
+lime_explainer = LimeTabularExplainer(
+    X,
+    feature_names=feature_names,
+    mode="regression"
+)
+
+lime_exp = lime_explainer.explain_instance(
+    X[0],
+    model.predict
+)
+
+print("LIME explanation done")
+
+lime_exp.as_pyplot_figure()
+plt.show()
+</pre>
+
+</div>
+
+<script>
+function copyCode() {
+    const code = document.getElementById("codeBlock").innerText;
+    navigator.clipboard.writeText(code);
+    alert("Code copied successfully!");
+}
+</script>
+
+</body>
+</html>
